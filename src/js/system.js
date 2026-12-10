@@ -4,6 +4,8 @@ import { isRemote } from "./loc.js";
 import { app, invoke, listen, dialog, el } from "./core.js";
 import { getZoom } from "./view.js";
 import { showPreviewFor } from "./preview.js";
+import { prefs } from "./settings.js";
+import { isMarkdown, openReader } from "./mdreader.js";
 
 // ---- Open With ----
 const iconCache = new Map(); // app path -> data URI (or "" while unavailable)
@@ -59,6 +61,7 @@ export async function quickLook(P) {
   if (app.qlOpen) { closeQuickLook(); return; }
   if (isRemote(P.cwd)) { P.flash("Quick Look isn't available on servers yet"); return; }
   const it = qlItems(P); if (!it) return;
+  if (it.paths.length === 1 && prefs.mdReader !== false && isMarkdown({ path: it.paths[0] })) { openReader(P, it.paths[0]); return; }
   try {
     if (await invoke("quick_look", { ...it, open: true })) app.qlOpen = true;
   } catch {

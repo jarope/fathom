@@ -158,7 +158,7 @@ export function initKeys() {
     cmd.run(app.active);
   });
   window.addEventListener("keydown", (e) => {
-    if (app.modalOpen || typing()) return;
+    if (app.modalOpen || app.mdOpen || typing()) return;
     const P = app.active; if (!P) return;
 
     if (app.previewOpen) {

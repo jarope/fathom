@@ -35,6 +35,7 @@ mod remote;
 mod batch;
 mod jobs;
 mod pasteboard;
+mod textfile;
 
 use jobs::OpReport;
 
@@ -1019,6 +1020,8 @@ pub fn run() {
             system::share,
             system::quick_look,
             system::quick_look_close,
+            textfile::read_text,
+            textfile::image_data_uri,
             jobs::plan_transfer,
             jobs::start_transfer,
             jobs::start_duplicate,

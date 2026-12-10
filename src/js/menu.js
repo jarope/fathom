@@ -10,6 +10,8 @@ import { other, openLocation, elsewhere } from "./tabs.js";
 import { toggleHidden } from "./view.js";
 import { menuTagRow, editTagsDialog, clearTags } from "./tags.js";
 import { openWithEntries, share, quickLook } from "./system.js";
+import { isMarkdown, openReader } from "./mdreader.js";
+import { isRemote } from "./loc.js";
 import { gitMenu } from "./git.js";
 import { keyHint } from "./keys.js";
 import { actionEntries } from "./actions.js";
@@ -206,6 +208,7 @@ export function openContextMenu(P, x, y) {
     { label: "Open With", sub: () => openWithEntries(P, sel.map((e) => e.path)) },
     one && elsewhere(P, one) && { label: "Open Location", fn: () => openLocation(P), key: keyHint("openLocation"),
       alt: { label: "Open Location in Other Pane", fn: () => openLocation(P, true), key: keyHint("openLocationOther") } },
+    one && isMarkdown(one) && !isRemote(one.path) && { label: "Read", fn: () => openReader(P, one.path) },
     { label: "Quick Look", fn: () => quickLook(P), key: keyHint("quickLook") },
     { label: "Get Info", fn: () => getInfo(P), key: keyHint("getInfo") },
     one && { label: "Rename…", fn: () => P.startRename(one.path), key: keyHint("rename") },

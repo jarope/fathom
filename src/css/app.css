@@ -77,7 +77,7 @@ button { font: inherit; color: inherit; }
 .cap button.on, .cap button.on:hover { color: var(--on-accent); background: var(--accent); }
 
 /* ---- Panes ---- */
-.body { flex: 1; min-height: 0; display: flex; }
+.body { position: relative; flex: 1; min-height: 0; display: flex; }
 .body > .panes { flex: 1; min-width: 0; }
 /* Terminal panel (F4) under the panes */
 .termp { flex: none; position: relative; display: flex; flex-direction: column; min-height: 90px; border-top: 1px solid var(--separator); background: var(--content); }
@@ -800,3 +800,62 @@ body.fav-reordering, body.fav-reordering * { cursor: grabbing !important; }
 .srv-hosts .srv-h { margin: 0 4px 0 0; }
 .srv-hosts .chip { font: var(--t-sub); padding: 2px 9px; border-radius: 999px; border: 1px solid var(--separator); background: var(--cap-fill, transparent); color: var(--text); cursor: pointer; }
 .srv-hosts .chip:hover { border-color: var(--accent); }
+
+/* ---- Markdown reader (mdreader.js): over the panes, in the app's colours ---- */
+.mdr { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; background: var(--content); }
+.mdr[hidden] { display: none; }
+.mdr-bar { flex: none; display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 10px 0 14px; border-bottom: 1px solid var(--separator); }
+.mdr-tt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mdr-title { font: var(--t-headline); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mdr-sub { font: var(--t-foot); color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mdr-btn { flex: none; height: 24px; min-width: 28px; padding: 0 10px; border-radius: var(--r-cap); border: none; background: var(--cap-fill); box-shadow: inset 0 1px 0 var(--cap-hi), 0 0 0 1px var(--edge); color: var(--text); font: var(--t-callout); cursor: pointer; }
+.mdr-btn:hover { background: var(--row-hover); }
+.mdr-back { display: none; font-size: 16px; }
+.mdr.can-back .mdr-back { display: inline-block; }
+.mdr-main { flex: 1; min-height: 0; display: flex; }
+.mdr-outline { flex: none; width: 220px; overflow-y: auto; padding: 18px 8px 24px 12px; border-right: 1px solid var(--separator); display: flex; flex-direction: column; gap: 1px; }
+.mdr.no-outline .mdr-outline, .mdr.short .mdr-outline { display: none; }
+.mdr-oi { text-align: left; border: none; background: none; color: var(--text2); font: var(--t-callout); padding: 4px 8px; border-radius: 6px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mdr-oi:hover { background: var(--row-hover); color: var(--text); }
+.mdr-oi.l0 { font-weight: 600; color: var(--text); }
+.mdr-oi.l1 { padding-left: 18px; } .mdr-oi.l2 { padding-left: 28px; } .mdr-oi.l3 { padding-left: 38px; }
+.mdr-scroll { position: relative; flex: 1; min-width: 0; overflow-y: auto; outline: none; padding: 28px 40px 80px; }
+.mdr-scroll .md { max-width: 760px; margin: 0 auto; }
+
+/* Rendered Markdown: the reader and the Info panel excerpt */
+.md { color: var(--text); font: 400 14px/1.6 var(--font-ui); user-select: text; -webkit-user-select: text; cursor: auto; overflow-wrap: break-word; }
+.md > :first-child { margin-top: 0; }
+.md h1, .md h2, .md h3, .md h4, .md h5, .md h6 { color: var(--text); line-height: 1.25; margin: 1.6em 0 0.6em; scroll-margin-top: 12px; }
+.md h1 { font-size: 28px; font-weight: 700; padding-bottom: 0.3em; border-bottom: 1px solid var(--separator); }
+.md h2 { font-size: 21px; font-weight: 650; padding-bottom: 0.25em; border-bottom: 1px solid var(--separator); }
+.md h3 { font-size: 17px; font-weight: 600; } .md h4 { font-size: 15px; font-weight: 600; }
+.md h5, .md h6 { font-size: 13px; font-weight: 600; color: var(--text2); }
+.md p, .md ul, .md ol, .md blockquote, .md pre, .md table { margin: 0 0 1em; }
+.md ul, .md ol { padding-left: 1.6em; }
+.md li + li { margin-top: 0.25em; }
+.md li > input[type="checkbox"] { margin: 0 0.4em 0 -1.3em; vertical-align: -1px; accent-color: var(--accent); }
+.md li:has(> input[type="checkbox"]) { list-style: none; }
+.md a { color: var(--accent); text-decoration: none; cursor: pointer; }
+.md a:hover { text-decoration: underline; }
+.md strong { font-weight: 650; }
+.md hr { border: none; border-top: 1px solid var(--separator); margin: 1.8em 0; }
+.md blockquote { padding: 0 1em; border-left: 3px solid var(--accent-soft); color: var(--text2); }
+.md code { font: 400 0.86em/1.5 var(--font-mono); background: var(--sel-quiet); padding: 0.12em 0.38em; border-radius: 5px; }
+.md pre { background: var(--window); border: 1px solid var(--separator); border-radius: var(--r-row); padding: 12px 14px; overflow-x: auto; }
+.md pre code { background: none; padding: 0; font-size: 12.5px; white-space: pre; }
+.md table { border-collapse: collapse; display: block; width: max-content; max-width: 100%; overflow-x: auto; font-size: 13px; }
+.md th, .md td { border: 1px solid var(--separator); padding: 6px 12px; text-align: left; }
+.md th { font-weight: 600; background: var(--window); }
+.md tr:nth-child(2n) td { background: color-mix(in srgb, var(--window) 45%, transparent); }
+.md img { max-width: 100%; border-radius: 6px; }
+.md img.md-img-wait { min-width: 40px; min-height: 24px; background: var(--sel-quiet); }
+.md img.md-img-missing { display: inline-block; min-width: 40px; min-height: 24px; outline: 1px dashed var(--edge); }
+.md .md-front { font-size: 11px; color: var(--text3); }
+.md .md-err { color: var(--warning); }
+
+.ip-md { max-height: 260px; overflow: hidden; padding: 12px 12px 0; border-radius: var(--r-row); background: var(--window); box-shadow: 0 0 0 1px var(--separator); font-size: 12px; line-height: 1.5; cursor: pointer;
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent); mask-image: linear-gradient(to bottom, #000 70%, transparent); }
+.ip-md h1 { font-size: 17px; } .ip-md h2 { font-size: 15px; } .ip-md h3, .ip-md h4 { font-size: 13px; }
+.ip-md h1, .ip-md h2, .ip-md h3 { margin: 0.8em 0 0.4em; }
+.ip-md pre code { font-size: 11px; }
+.ip-md a { pointer-events: none; }

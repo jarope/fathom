@@ -5,6 +5,19 @@ release script uses the section for the version it's building as the release
 notes (and the text shown in the in-app update card), so keep each section
 short and written for people who use Fathom.
 
+## 0.38.0 — 2026-12-10
+
+- **Markdown reader**: press Space on a Markdown file (or choose Read from
+  the right-click menu) to read it rendered, in Fathom's own colours:
+  headings, tables, task lists, code and pictures. Longer documents get an
+  outline down the side, so you can jump to a heading. Links to other
+  Markdown files open in the reader (⌘[ goes back), links to other files
+  select them in the pane, and web links open in your browser. The page
+  reloads when the file changes and keeps your place. Space or Esc closes
+  it. The Information panel shows the start of the document, with a Read
+  button. To keep Quick Look on Space instead, turn the reader off in
+  Preferences → Show.
+
 ## 0.37.0 — 2026-11-26
 
 - **Theme maker**: Preferences → Colour theme → New Theme… makes your own

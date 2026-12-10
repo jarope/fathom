@@ -15,6 +15,7 @@ import { thumbInto } from "./grid.js";
 import { tagDots } from "./tags.js";
 import { countSize, getInfo } from "./info.js";
 import { quickLook } from "./system.js";
+import { isMarkdown, openReader, renderMarkdown } from "./mdreader.js";
 
 const W_MIN = 220, W_MAX = 560;
 let panel, body, timer = 0, gen = 0, cancelCount = () => {};
@@ -126,6 +127,12 @@ async function draw() {
   gi.addEventListener("click", () => getInfo(P));
   actions.append(gi);
   body.append(actions);
+  if (!here && isMarkdown(e) && !isRemote(e.path) && invoke) {
+    const rd = el("button", "ip-btn", "Read"); rd.type = "button"; rd.title = "Open in the Markdown reader";
+    rd.addEventListener("click", () => openReader(P, e.path));
+    actions.prepend(rd);
+    mdExcerpt(e, g, P);
+  }
 
   // Spotlight facts (one quick lookup, after the selection settles).
   if (here || !invoke || isRemote(e.path)) return;
@@ -139,6 +146,20 @@ async function draw() {
   info.meta.filter(([k]) => k !== "Content type").forEach(([k, v]) => {
     more.append(el("dt", null, k), el("dd", k === "Where from" ? "mono wrap" : null, v));
   });
+}
+
+// The start of a Markdown file, rendered; click to read it all.
+async function mdExcerpt(e, g, P) {
+  let f;
+  try { f = await invoke("read_text", { path: e.path }); } catch { return; }
+  if (g !== gen) return;
+  const frag = await renderMarkdown(f.text.slice(0, 8000));
+  if (g !== gen) return;
+  const box = el("div", "ip-md md"); box.title = "Read (Space)";
+  frag.querySelectorAll("img").forEach((i) => i.remove());
+  box.append(frag);
+  box.addEventListener("click", (ev) => { ev.preventDefault(); openReader(P, e.path); });
+  body.querySelector(".ip-actions").before(box);
 }
 
 function drawMany(P, sel) {

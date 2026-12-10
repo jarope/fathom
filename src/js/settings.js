@@ -20,6 +20,8 @@ export const DEFAULTS = {
   gridSize: 80,         // grid view icon size in points, 48–256
   shelfSize: 46,        // folder shelf icon size in points, 32–96
   fileIcons: true,      // real Finder icons in Details / Columns rows
+  mdReader: true,       // Space opens Markdown files in Fathom's reader (off = Quick Look)
+  mdOutline: true,      // reader: show the outline of headings
   autoUpdate: true,     // check GitHub for a new version once a day
   templatesDir: "",     // New from Template folder ("" = ~/Templates)
   shortcuts: {},        // command id -> ["Cmd+KeyT", …] (only the ones you changed)
