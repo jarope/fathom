@@ -254,7 +254,7 @@ Phase 5 complete.
   `brew trust` once); `release.sh --publish` updates it.
 - **Demo folder** ✅ `scripts/demo.sh` → ~/Fathom Demo (made-up files).
 - **Still to do before v1.0**: screenshots + a landing page (GitHub Pages).
-- **Self-signed code-signing certificate** ⬜ — no Apple Developer account
+- **Self-signed code-signing certificate** ✅ (v0.38.1, cert "Fathom", .p12 backed up) — no Apple Developer account
   needed: a "Code Signing" certificate made in Keychain Access, used via
   `APPLE_SIGNING_IDENTITY` in release.sh. Gives every release the same
   signing identity, so Full Disk Access / Automation grants survive updates

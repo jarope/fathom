@@ -5,6 +5,13 @@ release script uses the section for the version it's building as the release
 notes (and the text shown in the in-app update card), so keep each section
 short and written for people who use Fathom.
 
+## 0.38.1 — 2026-12-10
+
+- Fathom is now signed with its own certificate, the same for every
+  release. After this update, macOS may ask you once more to allow Full
+  Disk Access (System Settings → Privacy & Security); from then on,
+  permissions you give Fathom are kept when it updates.
+
 ## 0.38.0 — 2026-12-10
 
 - **Markdown reader**: press Space on a Markdown file (or choose Read from

@@ -8,27 +8,30 @@
 #   ./scripts/release.sh             build into dist/
 #   ./scripts/release.sh --publish   build, then tag + upload to GitHub
 #   ./scripts/release.sh --native    this Mac's architecture only (faster)
+#   ./scripts/release.sh --adhoc     sign ad-hoc instead (test builds only)
 #
 # Update signing: the private key is ~/.tauri/fathom-updater.key (never in
 # the repo) and its password is in the login Keychain as
 # "fathom-updater-key". Lose the key and installed copies can't update.
 #
-# Apple signing: without an Apple Developer ID the app is ad-hoc signed
-# (people open it once with right-click → Open, or System Settings → Privacy
-# & Security → Open Anyway). Once you have one, set before running:
-#   APPLE_SIGNING_IDENTITY="Developer ID Application: Your Name (TEAMID)"
-#   APPLE_ID, APPLE_PASSWORD (app-specific), APPLE_TEAM_ID  → also notarises
+# Code signing: every release is signed with the self-signed "Fathom" code-
+# signing certificate in the login Keychain (no Apple account involved), so
+# each version has the same identity and macOS keeps Full Disk Access /
+# Automation grants across updates. First installs still need Open Anyway.
+# The certificate + key are backed up as a .p12; lose them and everyone has
+# to grant permissions again once. Override with APPLE_SIGNING_IDENTITY.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
 REPO="jarope/fathom"
 TAP="jarope/homebrew-fathom"
 
-PUBLISH=0; TARGET="universal-apple-darwin"
+PUBLISH=0; ADHOC=0; TARGET="universal-apple-darwin"
 for a in "$@"; do
   case "$a" in
     --publish) PUBLISH=1 ;;
     --native) TARGET="" ;;
+    --adhoc) ADHOC=1 ;;
     *) echo "Unknown option: $a" >&2; exit 2 ;;
   esac
 done
@@ -53,9 +56,21 @@ export TAURI_SIGNING_PRIVATE_KEY="$KEY"
 export TAURI_SIGNING_PRIVATE_KEY_PASSWORD
 TAURI_SIGNING_PRIVATE_KEY_PASSWORD=$(security find-generic-password -s fathom-updater-key -a fathom -w)
 
-# ---- Apple signing: Developer ID if set up, otherwise ad-hoc ----
-export APPLE_SIGNING_IDENTITY="${APPLE_SIGNING_IDENTITY:--}"
-[[ "$APPLE_SIGNING_IDENTITY" == "-" ]] && echo "No Developer ID set: ad-hoc signing (Gatekeeper will ask people to confirm the first open)."
+# ---- code signing: the self-signed certificate (same identity every release) ----
+CERT_NAME="Fathom"
+if [[ $ADHOC == 1 ]]; then
+  [[ $PUBLISH == 1 ]] && { echo "--adhoc builds can't be published: they'd lose everyone's permission grants." >&2; exit 1; }
+  export APPLE_SIGNING_IDENTITY="-"
+  echo "Ad-hoc signing (test build)."
+else
+  export APPLE_SIGNING_IDENTITY="${APPLE_SIGNING_IDENTITY:-$CERT_NAME}"
+  if ! security find-identity -p codesigning | grep -q "\"$APPLE_SIGNING_IDENTITY\""; then
+    echo "No code-signing identity \"$APPLE_SIGNING_IDENTITY\" in the Keychain." >&2
+    echo "Restore it from the .p12 backup (double-click it), or use --adhoc for a test build." >&2
+    exit 1
+  fi
+  echo "Signing with \"$APPLE_SIGNING_IDENTITY\"."
+fi
 
 # ---- keep this machine's paths out of the binary ----
 # Rust embeds source paths for panic messages; rewrite the local prefixes so
@@ -81,6 +96,15 @@ BUNDLE="src-tauri/target/${TARGET:+$TARGET/}release/bundle"
 DMG=$(ls "$BUNDLE"/dmg/*.dmg | head -1)
 TGZ="$BUNDLE/macos/Fathom.app.tar.gz"
 [[ -f "$DMG" && -f "$TGZ" && -f "$TGZ.sig" ]] || { echo "Build output missing in $BUNDLE" >&2; exit 1; }
+
+APP="$BUNDLE/macos/Fathom.app"
+if [[ "$APPLE_SIGNING_IDENTITY" != "-" ]]; then
+  # Capture first: with pipefail, grep -q closing the pipe early fails codesign.
+  SIGNED_BY=$(codesign -dvv "$APP" 2>&1 || true)
+  [[ "$SIGNED_BY" == *"Authority=$APPLE_SIGNING_IDENTITY"$'\n'* ]] && codesign --verify --strict "$APP" \
+    || { echo "Fathom.app isn't signed by \"$APPLE_SIGNING_IDENTITY\" — stopping." >&2; exit 1; }
+  echo "Signed by \"$APPLE_SIGNING_IDENTITY\" ✓"
+fi
 
 ARCH=${TARGET:+universal}; ARCH=${ARCH:-$(uname -m | sed 's/arm64/aarch64/')}
 OUT="dist/v$VERSION"; rm -rf "$OUT"; mkdir -p "$OUT"
