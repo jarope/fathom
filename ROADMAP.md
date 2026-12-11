@@ -254,7 +254,7 @@ Phase 5 complete.
   `brew trust` once); `release.sh --publish` updates it.
 - **Demo folder** ✅ `scripts/demo.sh` → ~/Fathom Demo (made-up files).
 - **Still to do before v1.0**: screenshots + a landing page (GitHub Pages).
-- **Self-signed code-signing certificate** ✅ (v0.38.1, cert "Fathom", .p12 backed up) — no Apple Developer account
+- **Self-signed code-signing certificate** ✅ (v0.39, cert "Fathom", .p12 backed up) — no Apple Developer account
   needed: a "Code Signing" certificate made in Keychain Access, used via
   `APPLE_SIGNING_IDENTITY` in release.sh. Gives every release the same
   signing identity, so Full Disk Access / Automation grants survive updates
@@ -303,12 +303,14 @@ Phases (each shippable):
 
 ## Polish backlog (after feature-complete, before daily-driver)
 Deferred on purpose — features first, then a polish pass.
-- Nice to have — **Fathom as the default file browser**: handle macOS's
-  "open folder" and "reveal file" requests (Apple Events), plus a Preferences
-  switch that sets `NSFileViewer` and the `public.folder` handler (and resets
-  them to Finder). Covers "Show in Finder" in most apps and opening folders;
-  Open / Save dialogs can't be replaced by any app (use ⌥⌘C then ⇧⌘G, or
-  drag from Fathom onto the dialog).
+- 🟡 **Fathom as the default file browser** (v0.39, testing): Preferences
+  switch sets / removes `NSFileViewer`, so "Show in Finder" in other apps
+  comes to Fathom (open-documents and misc/mvis "reveal" events both
+  handled). The `public.folder` handler can't be changed: macOS 27 refuses
+  with paramErr -50 through both LSSetDefaultRoleHandlerForContentType and
+  NSWorkspace, even when setting Finder, so opening folders elsewhere stays
+  Finder's. Open / Save dialogs can't be replaced by any app (use ⌥⌘C then
+  ⇧⌘G, or drag from Fathom onto the dialog).
 - ✅ Terminal panel: Warp-style command blocks via shell integration (OSC 133)
   — done in v0.34 for zsh (`src-tauri/shell`, `termblocks.js`). bash / fish
   integration still to do.

@@ -26,6 +26,7 @@ import { openPrefs } from "./prefs.js";
 import { initAppearance } from "./appearance.js";
 import { recordRecent } from "./network.js";
 import { followPane, initTerminal } from "./terminal.js";
+import { initViewer } from "./viewer.js";
 
 app.showHidden = !!store.get("fathom-hidden", 0);
 app.sidebar = store.get("fathom-sidebar", true) !== false;
@@ -78,4 +79,5 @@ initKeys();
   if (start) { await openTab(start); if (!app.active.cwd) await app.active.navigate(app.home); }
   else if (!(await restoreSession())) await openTab(app.home);
   syncWatch();
+  initViewer(); // folders / reveals sent by other apps (and any that launched Fathom)
 })();

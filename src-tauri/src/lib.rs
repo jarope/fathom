@@ -36,6 +36,7 @@ mod batch;
 mod jobs;
 mod pasteboard;
 mod textfile;
+mod viewer;
 
 use jobs::OpReport;
 
@@ -738,6 +739,18 @@ fn svg_data_uri(path: String) -> Result<String, String> {
 fn reveal_in_finder(path: String) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     {
+        // "open -R" goes to the default file viewer — which may be Fathom
+        // itself. Then ask Finder by name (falling back to "open -R").
+        if viewer::fathom_is_viewer() {
+            let ok = std::process::Command::new("osascript")
+                .args(["-e", "on run a", "-e", "tell application \"Finder\"", "-e", "reveal (POSIX file (item 1 of a) as alias)", "-e", "activate", "-e", "end tell", "-e", "end run", &path])
+                .status()
+                .map(|s| s.success())
+                .unwrap_or(false);
+            if ok {
+                return Ok(());
+            }
+        }
         std::process::Command::new("open")
             .args(["-R", &path])
             .spawn()
@@ -1022,6 +1035,9 @@ pub fn run() {
             system::quick_look_close,
             textfile::read_text,
             textfile::image_data_uri,
+            viewer::viewer_take,
+            viewer::viewer_status,
+            viewer::viewer_set,
             jobs::plan_transfer,
             jobs::start_transfer,
             jobs::start_duplicate,
@@ -1063,14 +1079,17 @@ pub fn run() {
         .setup(|app| {
             dnd::install_mouse_monitor();
             remote::init(app.handle().clone());
+            viewer::install(app.handle());
             Ok(())
         })
         .build(tauri::generate_context!())
         .expect("error while running Fathom")
-        .run(|_, e| {
-            if let tauri::RunEvent::Exit = e {
-                remote::shutdown();
-            }
+        .run(|app, e| match e {
+            tauri::RunEvent::Exit => remote::shutdown(),
+            // Folders / files other apps (or "open" in a terminal) send us.
+            #[cfg(target_os = "macos")]
+            tauri::RunEvent::Opened { urls } => viewer::opened(app, &urls),
+            _ => {}
         });
 }
 

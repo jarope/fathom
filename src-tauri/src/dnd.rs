@@ -114,6 +114,8 @@ mod imp {
 
     pub struct SourceIvars {
         app: tauri::AppHandle,
+        /// The web view the drag started from: it gets the mouse-up the drag ate.
+        view: Retained<NSView>,
     }
 
     define_class!(
@@ -137,15 +139,41 @@ mod imp {
             #[unsafe(method(draggingSession:endedAtPoint:operation:))]
             fn ended(&self, _session: &NSDraggingSession, _at: NSPoint, operation: NSDragOperation) {
                 let dropped = operation != NSDragOperation::None;
+                release_mouse(&self.ivars().view);
                 let _ = self.ivars().app.emit("native-drag-end", serde_json::json!({ "dropped": dropped }));
             }
         }
     );
 
     impl DragSource {
-        fn new(app: tauri::AppHandle, mtm: MainThreadMarker) -> Retained<Self> {
-            let this = Self::alloc(mtm).set_ivars(SourceIvars { app });
+        fn new(app: tauri::AppHandle, view: Retained<NSView>, mtm: MainThreadMarker) -> Retained<Self> {
+            let this = Self::alloc(mtm).set_ivars(SourceIvars { app, view });
             unsafe { msg_send![super(this), init] }
+        }
+    }
+
+    /// The drag session swallows the mouse-up, so WebKit still thinks the
+    /// button is held and auto-scrolls the list after the pointer. Tell it the
+    /// button is up.
+    fn release_mouse(view: &NSView) {
+        let Some(win) = view.window() else { return };
+        let ts = MainThreadMarker::new()
+            .and_then(|mtm| NSApp(mtm).currentEvent())
+            .map(|e| e.timestamp())
+            .unwrap_or(0.0);
+        let up = NSEvent::mouseEventWithType_location_modifierFlags_timestamp_windowNumber_context_eventNumber_clickCount_pressure(
+            NSEventType::LeftMouseUp,
+            win.mouseLocationOutsideOfEventStream(),
+            NSEventModifierFlags::empty(),
+            ts,
+            win.windowNumber(),
+            None,
+            0,
+            1,
+            0.0,
+        );
+        if let Some(up) = up {
+            let _: () = unsafe { msg_send![view, mouseUp: &*up] };
         }
     }
 
@@ -205,7 +233,7 @@ mod imp {
         .ok_or("couldn't create the drag event")?,
         };
 
-        let source = DragSource::new(window.app_handle().clone(), mtm);
+        let source = DragSource::new(window.app_handle().clone(), dview.clone(), mtm);
         let session = dview.beginDraggingSessionWithItems_event_source(&items, &event, ProtocolObject::from_ref(&*source));
         session.setAnimatesToStartingPositionsOnCancelOrFail(true);
         // Keep the source alive for the whole drag (replaced by the next one).

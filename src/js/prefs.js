@@ -1,6 +1,7 @@
 // Preferences (⌘,): General, Actions, Shortcuts. Changes apply and save
 // straight away (Mac-style) — no OK button to forget.
 
+import { viewerStatus, setViewer } from "./viewer.js";
 import { app, invoke, dialog, el, fmtDate } from "./core.js";
 import { modal } from "./dialog.js";
 import { prefs, saveSettings, settingsProblem } from "./settings.js";
@@ -133,7 +134,7 @@ function general() {
   box.append(field("Glass", rwrap, note("Sidebar, title bar, toolbars and status bars (file lists stay solid). 100% is solid. Reduce Transparency in System Settings › Accessibility overrides this.")));
 
   const sample = Math.floor(Date.now() / 1000) - 3600 * 26;
-  const dateOpts = [["iso", "ISO"], ["locale", "System style"], ["relative", "Relative"]].map(([v, l]) => [v, `${l} — ${fmtDate(sample, v)}`]);
+  const dateOpts = [["iso", "ISO"], ["uk", "UK"], ["locale", "System style"], ["relative", "Relative"]].map(([v, l]) => [v, `${l} — ${fmtDate(sample, v)}`]);
   box.append(field("Dates", select(dateOpts, prefs.dateFormat, (v) => { prefs.dateFormat = v; saveSettings(); redrawPanes(); })));
 
   box.append(templatesField(field, note, () => saveSettings()));
@@ -149,6 +150,27 @@ function general() {
     check("Folder shelf (sub-folders as tiles above the files)", app.folderShelf, (on) => on !== app.folderShelf && toggleShelf()),
     check("Finder icons in lists (off = simple kind symbols)", prefs.fileIcons, (on) => { prefs.fileIcons = on; saveSettings(); app.tabs.forEach((t) => t.panes.forEach((p) => p.cwd && p.renderList())); }),
     check("Markdown files open in Fathom's reader on Space (off = Quick Look)", prefs.mdReader !== false, (on) => { prefs.mdReader = on; saveSettings(); })));
+
+  // Default file browser
+  const vstat = note("");
+  const vbtn = el("button", "mbtn small", "…"); vbtn.type = "button"; vbtn.disabled = true;
+  const vdraw = (on) => {
+    vbtn.textContent = on ? "Give Back to Finder" : "Make Fathom the Default";
+    vbtn.dataset.on = on ? "1" : "";
+    vbtn.disabled = false;
+    vstat.textContent = on
+      ? "Fathom is the default: “Show in Finder” in other apps comes here. Apps already open pick this up when they next start."
+      : "Finder is the default. Make Fathom the default to have “Show in Finder” in other apps come here instead.";
+    vstat.classList.remove("warn");
+  };
+  viewerStatus().then(vdraw).catch(() => { vstat.textContent = "Can't read the setting."; });
+  vbtn.addEventListener("click", async () => {
+    vbtn.disabled = true;
+    try { vdraw(await setViewer(!vbtn.dataset.on)); }
+    catch (e) { vstat.textContent = "⚠ " + e; vstat.classList.add("warn"); vbtn.disabled = false; }
+  });
+  box.append(field("Default file browser", vbtn, vstat,
+    note("macOS keeps opening folders (from the Desktop, Dock, or other apps) and Open / Save dialogs for Finder; no app can take those over. Tip: ⌥⌘C copies a path here, then ⇧⌘G in a dialog goes there.")));
 
   // Updates
   const ustat = note(app.version ? `You have Fathom ${app.version}.` : "");

@@ -5,8 +5,21 @@ release script uses the section for the version it's building as the release
 notes (and the text shown in the in-app update card), so keep each section
 short and written for people who use Fathom.
 
-## 0.38.1 — 2026-12-10
+## 0.39.0 — 2026-12-10
 
+- **Fathom as your default file browser**: Preferences → General → Default
+  file browser → Make Fathom the Default. Then "Show in Finder" in other
+  apps shows the item in Fathom, in the tab already showing its folder or
+  a new one. Give Back to Finder undoes it. Apps that are already open
+  notice the change when they next start. Fathom's own Reveal in Finder
+  still goes to Finder. macOS keeps opening folders (from the Desktop, the
+  Dock or other apps) and Open / Save dialogs for Finder; no app can take
+  those over. Fathom is also in Open With for folders, and opens folders
+  dropped on its Dock icon.
+- **UK dates**: Preferences → Dates → UK shows 03/12/2026 14:05. The
+  Relative style now gives older dates day-first too (3 Dec 2026).
+- Fixed: after dragging files out to another app, the file list no longer
+  scrolls after the mouse when you come back. It stays on your selection.
 - Fathom is now signed with its own certificate, the same for every
   release. After this update, macOS may ask you once more to allow Full
   Disk Access (System Settings → Privacy & Security); from then on,

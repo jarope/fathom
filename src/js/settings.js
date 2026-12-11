@@ -7,7 +7,7 @@ import { app, invoke } from "./core.js";
 export const DEFAULTS = {
   startup: "restore",   // "restore" the last tabs, or open "folder"
   startFolder: "",      // used when startup = "folder" ("" = Home)
-  dateFormat: "iso",    // "iso" | "locale" | "relative"
+  dateFormat: "iso",    // "iso" | "uk" | "locale" | "relative"
   terminal: "Terminal", // Terminal | iTerm | Ghostty | Warp
   termBlocks: true,     // terminal panel: command blocks via zsh shell integration
   theme: "",            // "system" | "light" | "dark" ("" until first run picks one)

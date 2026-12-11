@@ -50,14 +50,15 @@ export const fmtDate = (secs, style = app.dateFormat) => {
   if (!secs) return "—";
   const d = new Date(secs * 1000), p = (x) => String(x).padStart(2, "0");
   const hm = `${p(d.getHours())}:${p(d.getMinutes())}`;
+  if (style === "uk") return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${hm}`;
   if (style === "locale") return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
   if (style === "relative") {
     const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
     const ago = Math.round((day(new Date()) - day(d)) / 86400000);
     if (ago === 0) return `Today ${hm}`;
     if (ago === 1) return `Yesterday ${hm}`;
-    if (ago > 1 && ago < 7) return `${d.toLocaleDateString(undefined, { weekday: "long" })} ${hm}`;
-    return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+    if (ago > 1 && ago < 7) return `${d.toLocaleDateString("en-GB", { weekday: "long" })} ${hm}`;
+    return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   }
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${hm}`;
 };

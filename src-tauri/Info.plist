@@ -15,6 +15,23 @@
   <key>NSNetworkVolumesUsageDescription</key>
   <string>Fathom shows and manages files on network drives when you open them.</string>
   <key>NSAppleEventsUsageDescription</key>
-  <string>Fathom asks Finder to move items to the Bin, so Put Back still works.</string>
+  <string>Fathom asks Finder to move items to the Bin, so Put Back still works, and to show items in Finder when you ask.</string>
+  <!-- Fathom can open folders, so macOS lets it be the default app for them
+       (Preferences → Default file browser). Alternate: never chosen unasked. -->
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>Folder</string>
+      <key>CFBundleTypeRole</key>
+      <string>Viewer</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>public.folder</string>
+      </array>
+    </dict>
+  </array>
 </dict>
 </plist>
